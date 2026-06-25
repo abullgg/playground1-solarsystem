@@ -1,0 +1,867 @@
+/* ==========================================================================
+   CSS GLOBAL RESETS & VARS
+   ========================================================================== */
+:root {
+    --bg-dark: #03030c;
+    --hud-cyan: #00f3ff;
+    --hud-green: #39ff14;
+    --hud-red: #ff3131;
+    --hud-amber: #ffaa00;
+    --glass-bg: rgba(6, 6, 24, 0.75);
+    --glass-border: rgba(0, 243, 255, 0.12);
+    --font-heading: 'Space Grotesk', sans-serif;
+    --font-body: 'Outfit', sans-serif;
+    
+    /* Planet Specific Theme Colors */
+    --sun-color: #ffd000;
+    --mercury-color: #a6a6b8;
+    --venus-color: #eab308;
+    --earth-color: #3b82f6;
+    --mars-color: #ef4444;
+    --jupiter-color: #f97316;
+    --saturn-color: #eab308;
+    --uranus-color: #06b6d4;
+    --neptune-color: #2563eb;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: #f3f4f6;
+    font-family: var(--font-body);
+    font-size: 16px;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Background Canvas */
+#starfield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   HUD HEADERS & LOGOS
+   ========================================================================== */
+.hud-header {
+    position: fixed;
+    top: 2rem;
+    left: 3rem;
+    right: 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.hud-logo {
+    pointer-events: auto;
+}
+
+.hud-tag {
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    letter-spacing: 0.2rem;
+    color: var(--hud-cyan);
+    border: 1px solid var(--hud-cyan);
+    padding: 0.1rem 0.5rem;
+    border-radius: 2px;
+    margin-bottom: 0.25rem;
+    display: inline-block;
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+}
+
+.hud-logo h1 {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15rem;
+    background: linear-gradient(135deg, #fff, #a6a6b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hud-status {
+    display: flex;
+    gap: 2.5rem;
+    align-items: center;
+    font-family: var(--font-heading);
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--hud-green);
+    letter-spacing: 0.1rem;
+    text-shadow: 0 0 8px rgba(57, 255, 20, 0.3);
+}
+
+.status-indicator .pulse {
+    width: 6px;
+    height: 6px;
+    background-color: var(--hud-green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--hud-green);
+    animation: pulse 1.5s infinite alternate;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.8); opacity: 0.5; }
+    100% { transform: scale(1.2); opacity: 1; }
+}
+
+.zoom-level {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.7rem;
+    letter-spacing: 0.15rem;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.zoom-level span:last-child {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--hud-cyan);
+}
+
+/* ==========================================================================
+   NAVIGATION HUD
+   ========================================================================== */
+.hud-nav {
+    position: fixed;
+    left: 3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+}
+
+.nav-track {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding-left: 1rem;
+    border-left: 2px solid rgba(255, 255, 255, 0.12);
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.45);
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15rem;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.nav-dot {
+    width: 6px;
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    margin-left: -14px;
+}
+
+.nav-item:hover, .nav-item.active {
+    color: #fff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+}
+
+.nav-item.active .nav-dot {
+    background-color: var(--hud-cyan);
+    box-shadow: 0 0 10px var(--hud-cyan);
+    transform: scale(1.5);
+}
+
+/* ==========================================================================
+   INTERACTIVE CONTROLS HUD
+   ========================================================================== */
+.hud-controls {
+    position: fixed;
+    right: 3rem;
+    bottom: 2.5rem;
+    z-index: 100;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 8px;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 240px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.control-group label {
+    font-family: var(--font-heading);
+    font-size: 0.65rem;
+    letter-spacing: 0.1rem;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+}
+
+#speedSlider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+}
+
+#speedSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--hud-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 8px var(--hud-cyan);
+    transition: all 0.2s ease;
+}
+
+#speedSlider::-webkit-slider-thumb:hover {
+    transform: scale(1.3);
+}
+
+#speedValue {
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    color: var(--hud-cyan);
+    align-self: flex-end;
+}
+
+.toggle-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.toggle-buttons button {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.6);
+    padding: 0.4rem 0.5rem;
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+
+.toggle-buttons button:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+.toggle-buttons button.active {
+    background: rgba(0, 243, 255, 0.15);
+    border-color: var(--hud-cyan);
+    color: var(--hud-cyan);
+    box-shadow: 0 0 8px rgba(0, 243, 255, 0.2);
+}
+
+/* Audio Control */
+.audio-control {
+    position: fixed;
+    left: 3rem;
+    bottom: 2.5rem;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 30px;
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.audio-control svg {
+    width: 16px;
+    height: 16px;
+    stroke: var(--hud-cyan);
+    transition: all 0.3s ease;
+}
+
+.audio-control:hover {
+    background: rgba(0, 243, 255, 0.1);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
+}
+
+.audio-control.muted svg {
+    stroke: var(--hud-red);
+}
+
+.audio-control.muted {
+    border-color: rgba(255, 49, 49, 0.2);
+}
+
+/* ==========================================================================
+   EXPLORER SPLIT LAYOUT (Left: Sticky Orrery, Right: Scrollable Panel)
+   ========================================================================== */
+.explorer-layout {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    position: relative;
+}
+
+/* ==========================================================================
+   ORRERY CONTAINER & CANVAS (Sticky Left half)
+   ========================================================================== */
+.orrery-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: grab;
+}
+
+.orrery-container:active {
+    cursor: grabbing;
+}
+
+#orreryCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.orrery-hud-info {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 15rem;
+    display: flex;
+    gap: 1.5rem;
+    pointer-events: none;
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    background: rgba(6, 6, 20, 0.45);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+}
+
+.orrery-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.legend-color {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.legend-color.mars { background: var(--mars-color); }
+.legend-color.belt { background: rgba(255, 255, 255, 0.45); }
+.legend-color.jupiter { background: var(--jupiter-color); }
+
+.orrery-instructions {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    letter-spacing: 0.08rem;
+    color: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+    text-transform: uppercase;
+    text-align: center;
+    width: 90%;
+}
+
+/* ==========================================================================
+   DETAILS SIDEBAR (Vertically Scrollable Spec Cards)
+   ========================================================================== */
+.details-sidebar {
+    height: 100vh;
+    width: 100%;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    padding-right: 5vw;
+    padding-left: 2vw;
+    border-left: 1px solid rgba(255, 255, 255, 0.05);
+    background: linear-gradient(to right, transparent, rgba(6, 6, 24, 0.45));
+    z-index: 5;
+    position: relative;
+    scroll-behavior: smooth;
+}
+
+/* Hide scrollbar for layout cleanliness */
+.details-sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.details-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(0, 243, 255, 0.15);
+    border-radius: 2px;
+}
+
+/* Scroll snap children full height */
+.planet-card {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: start;
+    opacity: 0.3;
+    transform: scale(0.95);
+    transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.planet-card.active {
+    opacity: 1;
+    transform: scale(1.0);
+}
+
+.card-visual {
+    width: 100%;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.sphere {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    box-shadow: inset -15px -15px 40px rgba(0, 0, 0, 0.95),
+                0 0 30px rgba(255, 255, 255, 0.03);
+    transform-style: preserve-3d;
+}
+
+.planet-shadow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.12) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0.98) 85%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.sun-surface, .mercury-surface, .venus-surface, .earth-surface, 
+.mars-surface, .jupiter-surface, .saturn-surface, .uranus-surface, 
+.neptune-surface {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-size: 200% 100%;
+    background-repeat: repeat-x;
+    animation: rotateSphere 20s linear infinite;
+    z-index: 1;
+}
+
+@keyframes rotateSphere {
+    0% { background-position-x: 0%; }
+    100% { background-position-x: -200%; }
+}
+
+/* Planet Textures & Lightings */
+.sun-sphere {
+    width: 200px;
+    height: 200px;
+    box-shadow: 0 0 80px rgba(255, 170, 0, 0.5),
+                0 0 40px rgba(255, 80, 0, 0.3);
+}
+
+.sun-surface {
+    background: linear-gradient(90deg, #ffe600 0%, #ff8c00 25%, #ff4500 50%, #ff8c00 75%, #ffe600 100%);
+    background-size: 200% 100%;
+    animation: rotateSphere 35s linear infinite;
+}
+
+.sun-glare {
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    right: -15px;
+    bottom: -15px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 208, 0, 0.12) 40%, transparent 70%);
+    animation: flare 6s ease-in-out infinite alternate;
+    z-index: 3;
+}
+
+@keyframes flare {
+    0% { transform: scale(0.98); opacity: 0.7; }
+    100% { transform: scale(1.04); opacity: 1; }
+}
+
+.mercury-surface {
+    background: linear-gradient(90deg, #5e5e6e 0%, #a6a6b8 25%, #3d3d47 50%, #a6a6b8 75%, #5e5e6e 100%);
+    background-size: 200% 100%;
+}
+
+.venus-surface {
+    background: linear-gradient(90deg, #d19a4e 0%, #f6d199 25%, #7a511c 50%, #f6d199 75%, #d19a4e 100%);
+    background-size: 200% 100%;
+    animation: rotateSphere 50s linear infinite;
+}
+
+.earth-surface {
+    background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 25%, #10b981 35%, #1e3a8a 50%, #3b82f6 75%, #10b981 85%, #1e3a8a 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 0 25px rgba(59, 130, 246, 0.25);
+}
+
+.earth-clouds {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(90deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 25%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0) 75%, rgba(255,255,255,0.4) 100%);
+    background-size: 200% 100%;
+    animation: rotateSphere 14s linear infinite;
+    z-index: 3;
+    mix-blend-mode: color-dodge;
+    pointer-events: none;
+}
+
+.satellite {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #a6a6b8;
+    box-shadow: inset -3px -3px 6px rgba(0,0,0,0.8);
+    margin-top: -8px;
+    margin-left: -8px;
+    animation: orbitSatellite 12s linear infinite;
+    z-index: 4;
+}
+
+@keyframes orbitSatellite {
+    0% { transform: rotate(0deg) translate(110px) rotate(0deg); }
+    100% { transform: rotate(360deg) translate(110px) rotate(-360deg); }
+}
+
+.mars-surface {
+    background: linear-gradient(90deg, #991b1b 0%, #ef4444 25%, #7f1d1d 50%, #ef4444 75%, #991b1b 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+}
+
+.jupiter-surface {
+    background: linear-gradient(90deg, #c2410c 0%, #f97316 15%, #ffedd5 30%, #b45309 50%, #f97316 70%, #ffedd5 85%, #c2410c 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 0 25px rgba(249, 115, 22, 0.15);
+}
+
+.saturn-surface {
+    background: linear-gradient(90deg, #a16207 0%, #eab308 25%, #ca8a04 50%, #eab308 75%, #a16207 100%);
+    background-size: 200% 100%;
+}
+
+.saturn-rings {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300px;
+    height: 60px;
+    margin-top: -30px;
+    margin-left: -150px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, 
+        transparent 45%, 
+        rgba(234, 179, 8, 0.55) 48%, 
+        rgba(234, 179, 8, 0.75) 54%, 
+        transparent 56%, 
+        rgba(234, 179, 8, 0.35) 59%, 
+        rgba(234, 179, 8, 0.65) 64%, 
+        transparent 68%
+    );
+    transform: rotateX(72deg) rotateY(-12deg);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.uranus-surface {
+    background: linear-gradient(90deg, #0891b2 0%, #06b6d4 25%, #155e75 50%, #06b6d4 75%, #0891b2 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.25);
+}
+
+.uranus-rings {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 220px;
+    height: 220px;
+    margin-top: -110px;
+    margin-left: -110px;
+    border-radius: 50%;
+    border: 1px solid rgba(6, 182, 212, 0.22);
+    background: transparent;
+    transform: rotateX(85deg) rotateY(45deg);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.neptune-surface {
+    background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 25%, #1d4ed8 50%, #2563eb 75%, #1e3a8a 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 0 25px rgba(37, 99, 235, 0.25);
+}
+
+/* ==========================================================================
+   GLASSMORPHISM SPEC TILES
+   ========================================================================== */
+.glassmorphism {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    border-radius: 12px;
+}
+
+.hud-panel {
+    padding: 2rem 2.2rem;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.panel-header {
+    margin-bottom: 1.25rem;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+    padding-bottom: 1rem;
+}
+
+.planet-type {
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    letter-spacing: 0.15rem;
+    color: var(--hud-cyan);
+    font-weight: 700;
+}
+
+.panel-header h2 {
+    font-family: var(--font-heading);
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+    margin: 0.2rem 0;
+}
+
+.panel-coordinates {
+    font-family: var(--font-heading);
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 0.08rem;
+}
+
+.panel-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.metric {
+    display: flex;
+    flex-direction: column;
+}
+
+.metric .label {
+    font-family: var(--font-heading);
+    font-size: 0.6rem;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.05rem;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+}
+
+.metric .val {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.metric .sub {
+    font-size: 0.65rem;
+    color: var(--hud-cyan);
+    margin-top: 0.15rem;
+}
+
+.panel-desc {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 1.25rem;
+}
+
+.panel-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.feature-tag {
+    font-size: 0.7rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Grid swaps dynamically for smaller viewports)
+   ========================================================================== */
+@media (max-width: 1024px) {
+    body {
+        overflow-y: auto;
+    }
+    
+    .explorer-layout {
+        grid-template-columns: 100%;
+        grid-template-rows: 45vh 55vh;
+        height: 100vh;
+        overflow: hidden;
+    }
+    
+    .orrery-container {
+        height: 45vh;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .details-sidebar {
+        height: 55vh;
+        padding: 1rem 1.5rem;
+        border-left: none;
+    }
+    
+    .planet-card {
+        height: 55vh;
+        justify-content: flex-start;
+        padding-top: 1rem;
+    }
+    
+    .hud-nav {
+        display: none;
+    }
+    
+    .orrery-hud-info {
+        left: 1rem;
+        bottom: 1rem;
+        font-size: 0.65rem;
+        padding: 0.3rem 0.6rem;
+    }
+    
+    .hud-header {
+        left: 1rem;
+        right: 1rem;
+        top: 0.8rem;
+    }
+    
+    .hud-header h1 {
+        font-size: 1.2rem;
+    }
+    
+    .hud-controls {
+        display: none; /* Hide complex controls on mobile screen spaces */
+    }
+    
+    .audio-control {
+        display: none;
+    }
+    
+    .card-visual {
+        height: 110px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .sphere {
+        width: 90px;
+        height: 90px;
+    }
+    
+    .sun-sphere {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .saturn-rings {
+        width: 160px;
+        height: 32px;
+        margin-left: -80px;
+        margin-top: -16px;
+    }
+    
+    .uranus-rings {
+        width: 110px;
+        height: 110px;
+        margin-left: -55px;
+        margin-top: -55px;
+    }
+    
+    .hud-panel {
+        padding: 1rem;
+    }
+    
+    .orrery-instructions {
+        display: none;
+    }
+}

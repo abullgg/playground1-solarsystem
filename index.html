@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar System Explorer - Interactive Orrery & Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Starfield Background Canvas -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Header HUD -->
+    <header class="hud-header">
+        <div class="hud-logo">
+            <span class="hud-tag">ASTRODYNAMIC GUIDE</span>
+            <h1>SOLAR SYSTEM</h1>
+        </div>
+        <div class="hud-status">
+            <div class="status-indicator">
+                <span class="pulse"></span>
+                <span>REAL-TIME ORBITAL ENGINE</span>
+            </div>
+            <div class="zoom-level">
+                <span>ORRERY ZOOM</span>
+                <span id="zoomPercent">100%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav class="hud-nav">
+        <div class="nav-track">
+            <a href="#sun" class="nav-item active" data-planet="sun">
+                <span class="nav-dot"></span>
+                <span class="nav-name">The Sun</span>
+            </a>
+            <a href="#mercury" class="nav-item" data-planet="mercury">
+                <span class="nav-dot"></span>
+                <span class="nav-name">Mercury</span>
+            </a>
+            <a href="#venus" class="nav-item" data-planet="venus">
+                <span class="nav-dot"></span>
+                <span class="nav-name">Venus</span>
+            </a>
+            <a href="#earth" class="nav-item" data-planet="earth">
+                <span class="nav-dot"></span>
+                <span class="nav-name">Earth</span>
+            </a>
+            <a href="#mars" class="nav-item" data-planet="mars">
+                <span class="nav-dot"></span>
+                <span class="nav-name">Mars</span>
+            </a>
+            <a href="#jupiter" class="nav-item" data-planet="jupiter">
+                <span class="nav-dot"></span>
+                <span class="nav-name">Jupiter</span>
+            </a>
+            <a href="#saturn" class="nav-item" data-planet="saturn">
+                <span class="nav-dot"></span>
+                <span class="nav-name">Saturn</span>
+            </a>
+            <a href="#uranus" class="nav-item" data-planet="uranus">
+                <span class="nav-dot"></span>
+                <span class="nav-name">Uranus</span>
+            </a>
+            <a href="#neptune" class="nav-item" data-planet="neptune">
+                <span class="nav-dot"></span>
+                <span class="nav-name">Neptune</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Dashboard Controls -->
+    <div class="hud-controls">
+        <div class="control-group">
+            <label for="speedSlider">ORBIT SPEED multiplier</label>
+            <input type="range" id="speedSlider" min="0.0" max="4.0" step="0.1" value="1.0">
+            <span id="speedValue">1.0x</span>
+        </div>
+        <div class="control-group">
+            <label>ORRERY CAMERA MODE</label>
+            <div class="toggle-buttons">
+                <button id="btnFree">SYSTEM WIDE</button>
+                <button id="btnFocus" class="active">TRACK ACTIVE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Ambient Hum -->
+    <div class="audio-control" id="audioToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <span>AMB-SOUND</span>
+    </div>
+
+    <!-- MAIN VIEWPORT SPLIT -->
+    <main class="explorer-layout">
+        <!-- LEFT: Interactive Orrery Canvas (Sticky / Static Viewport) -->
+        <section class="orrery-container">
+            <canvas id="orreryCanvas"></canvas>
+            <div class="orrery-hud-info">
+                <span class="orrery-legend"><span class="legend-color mars"></span>Mars</span>
+                <span class="orrery-legend"><span class="legend-color belt"></span>Asteroid Belt</span>
+                <span class="orrery-legend"><span class="legend-color jupiter"></span>Jupiter</span>
+            </div>
+            <div class="orrery-instructions">
+                Scroll / Swipe Right Panel to Travel Planets • Drag Canvas to Pan • Scroll over Canvas to Zoom
+            </div>
+        </section>
+
+        <!-- RIGHT: Scrollable Details Sidebar -->
+        <section class="details-sidebar" id="detailsSidebar">
+            
+            <!-- SUN PANEL -->
+            <div id="sun" class="planet-card" data-planet="sun">
+                <div class="card-visual">
+                    <div class="sphere sun-sphere">
+                        <div class="sun-glare"></div>
+                        <div class="sun-surface"></div>
+                    </div>
+                </div>
+                <div class="hud-panel glassmorphism">
+                    <div class="panel-header">
+                        <span class="planet-type font-accent">YELLOW DWARF STAR</span>
+                        <h2>THE SUN</h2>
+                        <div class="panel-coordinates">COORDS: 0.00.00 // HELIOSPHERE CENTER</div>
+                    </div>
+                    <div class="panel-metrics">
+                        <div class="metric">
+                            <span class="label">EQUATORIAL RADIUS</span>
+                            <span class="val">696,340 km</span>
+                            <span class="sub">109x Earth</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">SURFACE TEMP</span>
+                            <span class="val">5,500 °C</span>
+                            <span class="sub">9,932 °F</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">MASS</span>
+                            <span class="val">1.989 × 10³⁰ kg</span>
+                            <span class="sub">333,000x Earth</span>
+                        </div>
+                    </div>
+                    <p class="panel-desc">
+                        The Sun is the gravity center anchor of our solar system, containing 99.8% of its total mass. Its nuclear fusion engine powers light, heat, and orbits for all celestial bodies.
+                    </p>
+                    <div class="panel-features">
+                        <span class="feature-tag">Nuclear Core</span>
+                        <span class="feature-tag">Solar Flares</span>
+                        <span class="feature-tag">Magnetic Field</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MERCURY PANEL -->
+            <div id="mercury" class="planet-card" data-planet="mercury">
+                <div class="card-visual">
+                    <div class="sphere mercury-sphere">
+                        <div class="planet-shadow"></div>
+                        <div class="mercury-surface"></div>
+                    </div>
+                </div>
+                <div class="hud-panel glassmorphism">
+                    <div class="panel-header">
+                        <span class="planet-type font-accent">TERRESTRIAL PLANET</span>
+                        <h2>MERCURY</h2>
+                        <div class="panel-coordinates">DISTANCE: 57.9M KM // 0.39 AU</div>
+                    </div>
+                    <div class="panel-metrics">
+                        <div class="metric">
+                            <span class="label">YEAR LENGTH</span>
+                            <span class="val">88 Days</span>
+                            <span class="sub">Fastest Orbit</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">GRAVITY</span>
+                            <span class="val">3.7 m/s²</span>
+                            <span class="sub">0.38g</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">MOONS</span>
+                            <span class="val">0</span>
+                            <span class="sub">None</span>
+                        </div>
+                    </div>
+                    <p class="panel-desc">
+                        Mercury is the smallest planet and closest to the Sun. It experiences extreme temperature swings, from scorching hot days to freezing cold nights, and possesses a surface heavily scarred by craters.
+                    </p>
+                    <div class="panel-features">
+                        <span class="feature-tag">Iron-rich Core</span>
+                        <span class="feature-tag">Exosphere</span>
+                        <span class="feature-tag">Caloris Basin</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VENUS PANEL -->
+            <div id="venus" class="planet-card" data-planet="venus">
+                <div class="card-visual">
+                    <div class="sphere venus-sphere">
+                        <div class="planet-shadow"></div>
+                        <div class="venus-surface"></div>
+                    </div>
+                </div>
+                <div class="hud-panel glassmorphism">
+                    <div class="panel-header">
+                        <span class="planet-type font-accent">TERRESTRIAL PLANET</span>
+                        <h2>VENUS</h2>
+                        <div class="panel-coordinates">DISTANCE: 108.2M KM // 0.72 AU</div>
+                    </div>
+                    <div class="panel-metrics">
+                        <div class="metric">
+                            <span class="label">SURFACE TEMP</span>
+                            <span class="val">475 °C</span>
+                            <span class="sub">Hottest Planet</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">ROTATION</span>
+                            <span class="val">243 Days</span>
+                            <span class="sub">Retrograde</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">ATMOSPHERE</span>
+                            <span class="val">96% CO₂</span>
+                            <span class="sub">90x Earth Pressure</span>
+                        </div>
+                    </div>
+                    <p class="panel-desc">
+                        Often called Earth's twin due to size similarity, Venus is a hellish world choked by a runaway greenhouse effect. Its thick, reflective acid clouds trap heat, making it hotter than Mercury.
+                    </p>
+                    <div class="panel-features">
+                        <span class="feature-tag">Acid Rain</span>
+                        <span class="feature-tag">Volcanic Plains</span>
+                        <span class="feature-tag">Greenhouse Effect</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EARTH PANEL -->
+            <div id="earth" class="planet-card" data-planet="earth">
+                <div class="card-visual">
+                    <div class="sphere earth-sphere">
+                        <div class="planet-shadow"></div>
+                        <div class="earth-surface"></div>
+                        <div class="earth-clouds"></div>
+                        <div class="satellite moon"></div>
+                    </div>
+                </div>
+                <div class="hud-panel glassmorphism">
+                    <div class="panel-header">
+                        <span class="planet-type font-accent">HABITABLE ZONE</span>
+                        <h2>EARTH</h2>
+                        <div class="panel-coordinates">DISTANCE: 149.6M KM // 1.00 AU</div>
+                    </div>
+                    <div class="panel-metrics">
+                        <div class="metric">
+                            <span class="label">LIQUID WATER</span>
+                            <span class="val">70.8%</span>
+                            <span class="sub">Global Oceans</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">POPULATION</span>
+                            <span class="val">8.1 Billion</span>
+                            <span class="sub">Biosphere Host</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">MOONS</span>
+                            <span class="val">1 Luna</span>
+                            <span class="sub">Stabilizes Tilt</span>
+                        </div>
+                    </div>
+                    <p class="panel-desc">
+                        Our home harbor is the only known planet to support life. Shielded by a strong magnetic field and nitrogen-oxygen atmosphere, Earth maintains liquid water oceans and a remarkably stable climate.
+                    </p>
+                    <div class="panel-features">
+                        <span class="feature-tag">Biosphere</span>
+                        <span class="feature-tag">Tectonic Plates</span>
+                        <span class="feature-tag">Magnetosphere</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MARS PANEL -->
+            <div id="mars" class="planet-card" data-planet="mars">
+                <div class="card-visual">
+                    <div class="sphere mars-sphere">
+                        <div class="planet-shadow"></div>
+                        <div class="mars-surface"></div>
+                    </div>
+                </div>
+                <div class="hud-panel glassmorphism">
+                    <div class="panel-header">
+                        <span class="planet-type font-accent">TERRESTRIAL PLANET</span>
+                        <h2>MARS</h2>
+                        <div class="panel-coordinates">DISTANCE: 227.9M KM // 1.52 AU</div>
+                    </div>
+                    <div class="panel-metrics">
+                        <div class="metric">
+                            <span class="label">DAY LENGTH</span>
+                            <span class="val">24h 37m</span>
+                            <span class="sub">Similar to Earth</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">GRAVITY</span>
+                            <span class="val">3.72 m/s²</span>
+                            <span class="sub">0.38g</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">MOONS</span>
+                            <span class="val">2</span>
+                            <span class="sub">Phobos & Deimos</span>
+                        </div>
+                    </div>
+                    <p class="panel-desc">
+                        The Red Planet is a cold desert colored by iron oxide. It features spectacular geologic wonders like Olympus Mons (the largest volcano in the Solar System) and Valles Marineris (a grand canyon system).
+                    </p>
+                    <div class="panel-features">
+                        <span class="feature-tag">Olympus Mons</span>
+                        <span class="feature-tag">Polar Ice</span>
+                        <span class="feature-tag">Asteroid Edge</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JUPITER PANEL -->
+            <div id="jupiter" class="planet-card" data-planet="jupiter">
+                <div class="card-visual">
+                    <div class="sphere jupiter-sphere">
+                        <div class="planet-shadow"></div>
+                        <div class="jupiter-surface"></div>
+                    </div>
+                </div>
+                <div class="hud-panel glassmorphism">
+                    <div class="panel-header">
+                        <span class="planet-type font-accent">GAS GIANT</span>
+                        <h2>JUPITER</h2>
+                        <div class="panel-coordinates">DISTANCE: 778.5M KM // 5.20 AU</div>
+                    </div>
+                    <div class="panel-metrics">
+                        <div class="metric">
+                            <span class="label">ROTATION</span>
+                            <span class="val">9.9 Hours</span>
+                            <span class="sub">Fastest Rotator</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">MASS</span>
+                            <span class="val">318x Earth</span>
+                            <span class="sub">Largest Planet</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">MOONS</span>
+                            <span class="val">95 Verified</span>
+                            <span class="sub">Europa & Io</span>
+                        </div>
+                    </div>
+                    <p class="panel-desc">
+                        Jupiter is a massive world of storms. Its signature Great Red Spot is a persistent counter-clockwise hurricane twice as wide as Earth, spinning continuously for at least 300 years.
+                    </p>
+                    <div class="panel-features">
+                        <span class="feature-tag">Great Red Spot</span>
+                        <span class="feature-tag">Metallic Hydrogen</span>
+                        <span class="feature-tag">Europa Ice Ocean</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SATURN PANEL -->
+            <div id="saturn" class="planet-card" data-planet="saturn">
+                <div class="card-visual">
+                    <div class="sphere saturn-sphere">
+                        <div class="planet-shadow"></div>
+                        <div class="saturn-surface"></div>
+                        <div class="saturn-rings"></div>
+                    </div>
+                </div>
+                <div class="hud-panel glassmorphism">
+                    <div class="panel-header">
+                        <span class="planet-type font-accent">GAS GIANT</span>
+                        <h2>SATURN</h2>
+                        <div class="panel-coordinates">DISTANCE: 1.4B KM // 9.58 AU</div>
+                    </div>
+                    <div class="panel-metrics">
+                        <div class="metric">
+                            <span class="label">RING SPAN</span>
+                            <span class="val">282,000 km</span>
+                            <span class="sub">Only 10m thick</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">DENSITY</span>
+                            <span class="val">0.687 g/cm³</span>
+                            <span class="sub">Would float in water</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">MOONS</span>
+                            <span class="val">146 Verified</span>
+                            <span class="sub">Titan & Enceladus</span>
+                        </div>
+                    </div>
+                    <p class="panel-desc">
+                        Saturn is famous for its gorgeous ring system made of billions of icy particles, rocky debris, and dust. Titan, its largest moon, hosts lakes of liquid hydrocarbons.
+                    </p>
+                    <div class="panel-features">
+                        <span class="feature-tag">Ring System</span>
+                        <span class="feature-tag">Titan Atm</span>
+                        <span class="feature-tag">Enceladus Geysers</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- URANUS PANEL -->
+            <div id="uranus" class="planet-card" data-planet="uranus">
+                <div class="card-visual">
+                    <div class="sphere uranus-sphere">
+                        <div class="planet-shadow"></div>
+                        <div class="uranus-surface"></div>
+                        <div class="uranus-rings"></div>
+                    </div>
+                </div>
+                <div class="hud-panel glassmorphism">
+                    <div class="panel-header">
+                        <span class="planet-type font-accent">ICE GIANT</span>
+                        <h2>URANUS</h2>
+                        <div class="panel-coordinates">DISTANCE: 2.9B KM // 19.2 AU</div>
+                    </div>
+                    <div class="panel-metrics">
+                        <div class="metric">
+                            <span class="label">AXIAL TILT</span>
+                            <span class="val">97.8°</span>
+                            <span class="sub">Orbits on side</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">YEAR LENGTH</span>
+                            <span class="val">84 Earth Years</span>
+                            <span class="sub">Slow Orbit</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">MOONS</span>
+                            <span class="val">28</span>
+                            <span class="sub">Miranda & Titania</span>
+                        </div>
+                    </div>
+                    <p class="panel-desc">
+                        Uranus has a pale blue-green color due to atmospheric methane. Its unique 98-degree rotation tilt causes extreme seasons and suggests it underwent a catastrophic collision in its early history.
+                    </p>
+                    <div class="panel-features">
+                        <span class="feature-tag">Sideways Spin</span>
+                        <span class="feature-tag">Methane Haze</span>
+                        <span class="feature-tag">Faint Ring Grid</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEPTUNE PANEL -->
+            <div id="neptune" class="planet-card" data-planet="neptune">
+                <div class="card-visual">
+                    <div class="sphere neptune-sphere">
+                        <div class="planet-shadow"></div>
+                        <div class="neptune-surface"></div>
+                    </div>
+                </div>
+                <div class="hud-panel glassmorphism">
+                    <div class="panel-header">
+                        <span class="planet-type font-accent">ICE GIANT</span>
+                        <h2>NEPTUNE</h2>
+                        <div class="panel-coordinates">DISTANCE: 4.5B KM // 30.1 AU</div>
+                    </div>
+                    <div class="panel-metrics">
+                        <div class="metric">
+                            <span class="label">WINDS SPEED</span>
+                            <span class="val">Up to 2,100 km/h</span>
+                            <span class="sub">Fastest in System</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">YEAR LENGTH</span>
+                            <span class="val">165 Earth Years</span>
+                            <span class="sub">Longest Journey</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">MOONS</span>
+                            <span class="val">16</span>
+                            <span class="sub">Triton</span>
+                        </div>
+                    </div>
+                    <p class="panel-desc">
+                        Neptune is a dark, cold, wind-whipped world. Located 30 times further from the Sun than Earth, it was the first planet located through mathematical calculations rather than direct observation.
+                    </p>
+                    <div class="panel-features">
+                        <span class="feature-tag">Supersonic Winds</span>
+                        <span class="feature-tag">Triton Ice Volcanoes</span>
+                        <span class="feature-tag">Dark Spot Storms</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
